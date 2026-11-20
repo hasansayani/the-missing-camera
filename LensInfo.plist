@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Opt in to AVCaptureDeviceTypeContinuityCamera so iPhones appear as Continuity Cameras (macOS 14+). -->
+	<key>NSCameraUseContinuityCameraDeviceType</key>
+	<true/>
+	<!-- Reactions hand-gesture detection off by default: it keeps a hand-pose model running on the
+	     Neural Engine in this process, and an accidental thumbs-up would put fireworks in a recording.
+	     Users can still turn gestures on from Control Center › Video Effects. -->
+	<key>NSCameraReactionEffectGesturesEnabledDefault</key>
+	<false/>
+</dict>
+</plist>

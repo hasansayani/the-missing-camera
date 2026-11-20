@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	Use this file (instead of Lens.entitlements) only when building with a paid Apple Developer
+	team. "system-extension.install" is a restricted entitlement: an ad-hoc signed app carrying
+	it is refused at launch, which is why the default build doesn't include it. See README.md.
+	-->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<key>com.apple.developer.system-extension.install</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(TeamIdentifierPrefix)local.dev.Lens</string>
+	</array>
+</dict>
+</plist>
