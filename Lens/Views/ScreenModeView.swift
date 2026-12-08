@@ -4,6 +4,7 @@ import SwiftUI
 /// Setup panel for Screen mode: what to record, plus camera-bubble and audio options.
 struct ScreenModeView: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
 
     var body: some View {
         @Bindable var model = model
@@ -13,9 +14,10 @@ struct ScreenModeView: View {
                 if screen.permissionDenied {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Screen recording permission needed", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.yellow)
+                            // Lagoon: text stays AA-readable; the yellow token is for fills only.
+                            .foregroundStyle(theme.isGlass ? Lagoon.text : .yellow)
                         Text("Allow Lens in System Settings › Privacy & Security › Screen & System Audio Recording, then reopen Lens.")
-                            .font(.callout).foregroundStyle(.white.opacity(0.8))
+                            .font(.callout).foregroundStyle(theme.isGlass ? Lagoon.textSecondary : .white.opacity(0.8))
                         Button("Open Privacy Settings") {
                             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
                                 NSWorkspace.shared.open(url)
@@ -56,7 +58,7 @@ struct ScreenModeView: View {
 
                 HStack(alignment: .top, spacing: 28) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("CAMERA").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                        Text("CAMERA").font(.caption.weight(.semibold)).foregroundStyle(theme.secondaryText)
                         Toggle("Camera bubble", isOn: $model.prefs.screenCameraBubble)
                         Picker("Size", selection: $model.prefs.bubbleSize) {
                             ForEach(BubbleSize.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -70,7 +72,7 @@ struct ScreenModeView: View {
                     .frame(width: 210)
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("AUDIO & VIDEO").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                        Text("AUDIO & VIDEO").font(.caption.weight(.semibold)).foregroundStyle(theme.secondaryText)
                         Toggle("System audio", isOn: $model.prefs.screenSystemAudio)
                         Toggle("Microphone (\(micName))", isOn: $model.prefs.screenMicrophone)
                         Toggle("Show cursor", isOn: $model.prefs.screenShowsCursor)
@@ -94,13 +96,14 @@ struct ScreenModeView: View {
                 }
 
                 Text("Stop with the bubble’s stop button, the menu bar icon, or \(HotKeys.modifierSymbols)S.")
-                    .font(.caption).foregroundStyle(.white.opacity(0.6))
+                    .font(.caption).foregroundStyle(theme.secondaryText)
             }
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .foregroundStyle(.white)
-        .background(.black)
+        .foregroundStyle(theme.text)
+        .background { ThemedBackground() }
+        .tint(theme.isGlass ? Lagoon.accentInk : nil)
         .task { await screen.refresh() }
     }
 

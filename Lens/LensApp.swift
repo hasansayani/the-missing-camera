@@ -11,6 +11,7 @@ struct LensApp: App {
         Window("Lens", id: "camera") {
             CameraView()
                 .environment(model)
+                .environment(\.lensTheme, model.theme)
                 .frame(minWidth: 640, minHeight: 560)
                 .task { await model.start() }
                 .onAppear { appDelegate.model = model }
@@ -20,7 +21,7 @@ struct LensApp: App {
         .commands { CaptureCommands(model: model) }
 
         Window("Gallery", id: "gallery") {
-            GalleryView().environment(model)
+            GalleryView().environment(model).environment(\.lensTheme, model.theme)
         }
         .defaultSize(width: 980, height: 640)
         .keyboardShortcut("g", modifiers: [.command, .shift])
@@ -32,7 +33,7 @@ struct LensApp: App {
         }
 
         Settings {
-            SettingsView().environment(model)
+            SettingsView().environment(model).environment(\.lensTheme, model.theme)
         }
     }
 }

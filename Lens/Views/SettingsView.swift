@@ -2,10 +2,22 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
 
     var body: some View {
         @Bindable var model = model
-        Form {
+        ThemedForm {
+            Section("Appearance") {
+                Picker("Look", selection: $model.prefs.appearance) {
+                    ForEach(AppAppearance.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text(model.prefs.appearance == .classic
+                     ? "The iOS Camera look: black chrome, white text, yellow highlights. Always dark."
+                     : "Glass controls on a tinted teal ground. Follows your Mac’s light or dark setting.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Section("Saving") {
                 Picker("Save to", selection: $model.prefs.destination) {
                     ForEach(SaveDestination.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -60,7 +72,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .formStyle(.grouped)
+        .themedWindow(theme)
         .frame(width: 500)
         .fixedSize(horizontal: false, vertical: true)
     }

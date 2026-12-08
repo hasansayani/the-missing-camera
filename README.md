@@ -41,6 +41,15 @@ Check a download against `SHA256SUMS.txt` with `shasum -a 256 Lens-<version>.dmg
 - **Camera:** click the viewfinder to focus and expose at that point. ⌥-click locks them (AE/AF LOCK). AWB lock. Center Stage. The system *Video Effects* panel (Portrait blur, Studio Light, backgrounds).
 - **Monitoring** (shown in the viewfinder only, never recorded): rule-of-thirds grid, action/title safe areas, frame guides (2.39, 1.85, 9:16, 4:5, 1:1), luma histogram, zebras (70–100 %), focus peaking, mirror.
 
+## Appearance (Settings › Appearance)
+
+| Look | What it is |
+|---|---|
+| **Classic** (default) | The iOS Camera look: black chrome, white text, yellow highlights. Always dark. |
+| **Lagoon Glass** | Liquid Glass controls on a tinted teal ground with soft ambient light. Follows your Mac's light/dark setting. Text meets WCAG AA in both, checked by unit tests. With *Reduce Transparency* on, the glass becomes solid surfaces. |
+
+Both looks share the same layout and behaviour; only colours and surfaces change. The live viewfinder and the guide overlays drawn on it look the same in both. The Lagoon tokens and components are in `Lens/Theme/` (`Lagoon.swift`, `Components.swift`); `LensTheme.swift` maps them onto the camera's controls.
+
 ## Custom size & frame rate (Video, Time-lapse, Slo-mo)
 
 - **Any output size.** Use *Resolution › Custom Size…* to get presets (1:1, 9:16, 4:5, 2.39:1, 21:9, DCI 2K/4K…) or type exact pixels. The GPU crops and scales from the sensor, and the *Crop ↔ / ↕* chips move the crop. Click-to-focus maps through the crop.

@@ -48,6 +48,7 @@ final class GalleryModel {
 /// In-app gallery: a lazily loaded thumbnail grid, a viewer, and lossless trimming.
 struct GalleryView: View {
     @Environment(CameraModel.self) private var camera
+    @Environment(\.lensTheme) private var theme
     @State private var gallery = GalleryModel()
 
     private var folders: [URL] { [camera.prefs.photoFolder, camera.prefs.videoFolder] }
@@ -58,6 +59,7 @@ struct GalleryView: View {
             detail.frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(minWidth: 760, minHeight: 480)
+        .themedWindow(theme)
         .onAppear { gallery.reload(folders: folders, select: camera.gallerySelection) }
         .onChange(of: camera.galleryRevision) { gallery.reload(folders: folders, select: camera.gallerySelection) }
         .onChange(of: folders) { gallery.reload(folders: folders) }

@@ -5,6 +5,7 @@ import SwiftUI
 /// most of them through Continuity Camera. Rows appear only when the camera supports them.
 struct CameraFeaturesView: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -12,7 +13,7 @@ struct CameraFeaturesView: View {
         let caps = model.capabilities
         let camera = model.cameras.first { $0.id == model.prefs.videoDeviceID }
         VStack(spacing: 0) {
-            Form {
+            ThemedForm {
                 Section {
                     LabeledContent("Camera", value: camera?.name ?? "None")
                     LabeledContent("Type", value: camera?.kind.title ?? "–")
@@ -104,7 +105,6 @@ struct CameraFeaturesView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .formStyle(.grouped)
             HStack {
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
@@ -112,6 +112,7 @@ struct CameraFeaturesView: View {
             .padding(12)
         }
         .frame(width: 520, height: 640)
+        .themedWindow(theme)
         .task { await model.refreshCapabilities() }
     }
 }

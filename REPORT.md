@@ -10,7 +10,8 @@
 | Logging | Added: unified logging, 9 categories, signposts |
 | iPhone flash | The flash button now drives the iPhone's LED flash (Off/Auto/On) when the camera has one |
 | Performance pop-up notes | Added for 7 costly features, using numbers measured on this Mac |
-| Unit tests | **55 tests in 13 suites: all pass.** They found 1 real bug (photo crop off by one pixel), now fixed |
+| Unit tests | **63 tests in 14 suites: all pass.** They found 1 real bug (photo crop off by one pixel), now fixed |
+| Appearance (v0.2) | New Lagoon Glass look; Classic unchanged and still the default |
 
 ---
 
@@ -108,7 +109,7 @@ The first time per session that a costly feature is turned on, a card explains i
 ## 5. Unit tests
 
 **Command:** `xcodebuild test -project Lens.xcodeproj -scheme Lens -destination 'platform=macOS'`
-**Result:** ✔ 55 tests in 13 suites passed (1.86 s).
+**Result:** ✔ 63 tests in 14 suites passed (1.65 s, v0.2).
 
 The app skips camera, hotkey and window startup when the tests are hosting it. Preferences tests use a throwaway `UserDefaults` suite, so your settings are never touched.
 
@@ -126,6 +127,7 @@ The app skips camera, hotkey and window startup when the tests are hosting it. P
 | Photo processing | 3 (+2 cases) | Untouched data returned as-is; **1:1 and 16:9 crops are exact**; PNG stays PNG |
 | GPU | 1 | Metal device and queue available |
 | Recorder | 8 | 30→24 fps decimation exact over 10 s; realtime 2 s file; 1 s time-lapse interval; 4× slo-mo duration; empty recording error; no frames after finish; alpha uses BGRA |
+| Appearance | 8 | Classic is the default and keeps its exact colours; old settings load as Classic; Lagoon choice persists; light/dark colours resolve; WCAG AA contrast for every Lagoon text pairing, light and dark |
 | Saving & editing | 5 | Unique file names; folder save; MP4 remux keeps duration; lossless trim; 160 px thumbnails |
 
 **The bug the tests found:** `aspectCrop(.sixteenNine)` expected 400×225 and got **400×226**. `CGRect.integral` rounds outward, so any crop that landed on a half-pixel came out one pixel too large. Fixed by rounding to the nearest pixel (`ImagePipeline.swift`, `PhotoProcessor`).

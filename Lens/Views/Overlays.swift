@@ -50,6 +50,7 @@ struct GuideOverlay: View {
 }
 
 struct HistogramView: View {
+    @Environment(\.lensTheme) private var theme
     let bins: [Float]
 
     var body: some View {
@@ -63,22 +64,23 @@ struct HistogramView: View {
             }
             path.addLine(to: CGPoint(x: size.width, y: size.height))
             path.closeSubpath()
-            ctx.fill(path, with: .color(.white.opacity(0.75)))
+            ctx.fill(path, with: .color(theme.text.opacity(0.75)))
         }
         .frame(width: 150, height: 56)
         .padding(6)
-        .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))
+        .themedSurface(RoundedRectangle(cornerRadius: theme.isGlass ? 12 : 6), classic: .black.opacity(0.45))
         .allowsHitTesting(false)
     }
 }
 
 struct FocusBox: View {
+    @Environment(\.lensTheme) private var theme
     let indicator: FocusIndicator
     @State private var appeared = false
 
     var body: some View {
         Rectangle()
-            .stroke(.yellow, lineWidth: 1.2)
+            .stroke(theme.accentFill, lineWidth: 1.2)
             .frame(width: 72, height: 72)
             .scaleEffect(appeared ? 1 : 1.4)
             .position(indicator.point)
@@ -91,9 +93,18 @@ struct FocusBox: View {
 /// iOS-style zoom buttons. Zoom is digital (GPU crop), because Mac cameras have no zoom API.
 struct ZoomPills: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
     private let stops: [Double] = [1, 2, 4]
 
     var body: some View {
+        ThemedGlassGroup(spacing: 6) { pills }
+            .padding(4)
+            // Classic: a dark track behind the pills. Lagoon: each pill is glass, no track.
+            .background(theme.isGlass ? Color.clear : .black.opacity(0.2), in: Capsule())
+            .animation(.easeOut(duration: 0.15), value: model.prefs.zoom)
+    }
+
+    private var pills: some View {
         HStack(spacing: 6) {
             ForEach(stops, id: \.self) { stop in
                 let next = stops.first { $0 > stop } ?? .infinity
@@ -103,15 +114,12 @@ struct ZoomPills: View {
                          ? String(format: "%.1f×", model.prefs.zoom)
                          : "\(Int(stop))\(active ? "×" : "")")
                         .font(.system(size: active ? 12 : 11, weight: .semibold))
-                        .foregroundStyle(active ? .yellow : .white)
+                        .foregroundStyle(active ? theme.highlight : theme.text)
                         .frame(width: active ? 38 : 30, height: active ? 38 : 30)
-                        .background(.black.opacity(0.45), in: Circle())
+                        .themedSurface(Circle(), classic: .black.opacity(0.45), strong: active)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(4)
-        .background(.black.opacity(0.2), in: Capsule())
-        .animation(.easeOut(duration: 0.15), value: model.prefs.zoom)
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CameraView: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
     @Environment(\.openWindow) private var openWindow
     @State private var zoomAtGestureStart: Double?
 
@@ -15,7 +16,7 @@ struct CameraView: View {
 
     private var content: some View {
         ZStack {
-            Color.black
+            ThemedBackground()      // Classic: black; Lagoon Glass: tinted ground + ambient light
             VStack(spacing: 0) {
                 TopBar()
                     .frame(height: 44)
@@ -30,7 +31,7 @@ struct CameraView: View {
             if let text = model.accessDenied { PermissionView(text: text) }
         }
         .ignoresSafeArea()
-        .environment(\.colorScheme, .dark)
+        .themedColorScheme(theme)   // Classic is always dark; Lagoon follows the system
         .animation(.easeOut(duration: 0.2), value: model.showOptions)
         .animation(.easeOut(duration: 0.12), value: model.countdown)
         .animation(.spring(duration: 0.3), value: model.costNote)
@@ -103,9 +104,9 @@ struct CameraView: View {
                         Button { model.unlockAEAF() } label: {
                             Text("AE/AF LOCK")
                                 .font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(.black)
+                                .foregroundStyle(theme.onAccent)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(.yellow, in: RoundedRectangle(cornerRadius: 3))
+                                .background(theme.accentFill, in: RoundedRectangle(cornerRadius: 3))
                         }
                         .buttonStyle(.plain)
                         .help("Click to unlock")
@@ -131,17 +132,19 @@ struct CameraView: View {
 }
 
 struct Toast: View {
+    @Environment(\.lensTheme) private var theme
     let text: String
     var body: some View {
         Text(text)
             .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(.white)
+            .foregroundStyle(theme.text)
             .padding(.horizontal, 14).padding(.vertical, 7)
-            .background(.black.opacity(0.7), in: Capsule())
+            .themedSurface(Capsule(), classic: .black.opacity(0.7))
     }
 }
 
 struct PermissionView: View {
+    @Environment(\.lensTheme) private var theme
     let text: String
     var body: some View {
         VStack(spacing: 14) {
@@ -153,26 +156,27 @@ struct PermissionView: View {
                 }
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(theme.text)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.black)
+        .background { ThemedBackground() }
     }
 }
 
 struct AudioModeView: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
 
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: "mic.fill")
                 .font(.system(size: 54))
-                .foregroundStyle(model.isRecording ? .red : .white)
+                .foregroundStyle(model.isRecording ? .red : theme.text)
             Text(model.microphones.first { $0.id == model.prefs.audioDeviceID }?.name ?? "No microphone")
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(theme.secondaryText)
             AudioMeter(active: true).frame(width: 320, height: 36)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.black)
+        .background { ThemedBackground() }
     }
 }

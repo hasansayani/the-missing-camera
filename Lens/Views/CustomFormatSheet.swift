@@ -3,6 +3,7 @@ import SwiftUI
 /// Any output size (GPU crop + scale from the sensor) and any frame rate up to the camera's maximum.
 struct CustomFormatSheet: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
     @Environment(\.dismiss) private var dismiss
     @State private var width = 1920
     @State private var height = 1080
@@ -104,6 +105,7 @@ struct CustomFormatSheet: View {
         }
         .padding(22)
         .frame(width: 560)
+        .themedWindow(theme)
         .onAppear {
             useCustomSize = model.prefs.customOutput != nil
             width = Int(model.prefs.customOutput?.width ?? model.activeDims?.width ?? 1920)

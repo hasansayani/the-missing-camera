@@ -4,16 +4,18 @@ import SwiftUI
 /// Row 1 is specific to the mode; row 2 holds image and monitoring tools for any camera mode.
 struct OptionsTray: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
 
     var body: some View {
         VStack(spacing: 0) {
             ChipRow { modeChips }
             if model.cameraActive, model.mode != .screen {
-                Divider().overlay(.white.opacity(0.12))
+                Divider().overlay(theme.isGlass ? Lagoon.track : .white.opacity(0.12))
                 ChipRow { imageChips }
             }
         }
-        .background(.black.opacity(0.6))
+        .environment(\.insideGlass, true)   // chips: plain fill, the tray itself is the glass
+        .themedSurface(Rectangle(), classic: .black.opacity(0.6))
     }
 
     // MARK: Mode-specific
@@ -60,7 +62,7 @@ struct OptionsTray: View {
         case .slowMo:
             if model.slowMoRates.isEmpty {
                 Text("This camera tops out at \(fpsLabel(model.frameRates.last ?? 30)) fps. Slo-mo needs 50 fps or more.")
-                    .font(.system(size: 12)).foregroundStyle(.white.opacity(0.8))
+                    .font(.system(size: 12)).foregroundStyle(theme.isGlass ? Lagoon.textSecondary : .white.opacity(0.8))
             } else {
                 ChipPicker(title: "Speed", selection: Binding(get: { model.prefs.slowMoFPS }, set: { model.select(fps: $0) }),
                            options: model.slowMoRates,
@@ -245,6 +247,7 @@ private struct ChipRow<Content: View>: View {
 }
 
 struct ChipLabel: View {
+    @Environment(\.lensTheme) private var theme
     let title: String
     let value: String
     var highlighted = false
@@ -253,14 +256,14 @@ struct ChipLabel: View {
         VStack(spacing: 1) {
             Text(title.uppercased())
                 .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(theme.secondaryText)
             Text(value)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(highlighted ? .yellow : .white)
+                .foregroundStyle(highlighted ? theme.highlight : theme.text)
                 .lineLimit(1)
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
-        .background(.white.opacity(highlighted ? 0.18 : 0.12), in: Capsule())
+        .themedSurface(Capsule(), classic: .white.opacity(highlighted ? 0.18 : 0.12), strong: highlighted)
     }
 }
 
@@ -314,6 +317,7 @@ struct ActionChip: View {
 }
 
 struct SliderChip: View {
+    @Environment(\.lensTheme) private var theme
     let title: String
     @Binding var value: Float
     let range: ClosedRange<Float>
@@ -325,11 +329,11 @@ struct SliderChip: View {
             HStack(spacing: 6) {
                 Text(title.uppercased())
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(theme.secondaryText)
                 Button(format(value)) { value = reset }
                     .buttonStyle(.plain)
                     .font(.system(size: 9, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(value == reset ? .white.opacity(0.6) : .yellow)
+                    .foregroundStyle(value == reset ? theme.secondaryText : theme.highlight)
                     .help("Click to reset")
             }
             Slider(value: $value, in: range)
@@ -337,6 +341,7 @@ struct SliderChip: View {
                 .frame(width: 110)
         }
         .padding(.horizontal, 12).padding(.vertical, 5)
-        .background(.white.opacity(0.12), in: Capsule())
+        .themedSurface(Capsule(), classic: .white.opacity(0.12))
+        .tint(theme.isGlass ? Lagoon.accent : nil)
     }
 }

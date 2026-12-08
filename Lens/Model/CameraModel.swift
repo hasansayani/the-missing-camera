@@ -86,6 +86,9 @@ final class CameraModel {
 
     var mode: CaptureMode { prefs.mode }
 
+    /// The look every window reads from the environment (Settings › Appearance).
+    var theme: LensTheme { LensTheme(appearance: prefs.appearance) }
+
     // MARK: Derived configuration
 
     var cameraActive: Bool { mode != .audio && (mode != .screen || prefs.screenCameraBubble) }

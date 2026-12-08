@@ -316,6 +316,9 @@ nonisolated struct Preferences: Codable, Equatable, Sendable {
     var screenCodec: VideoCodec = .hevc
     var hideLensWhileScreenRecording = true
 
+    // Appearance (Settings › Appearance)
+    var appearance: AppAppearance = .classic
+
     // Performance notes the user chose not to see again
     var mutedCostNotes: [String] = []
 

@@ -4,17 +4,20 @@ import SwiftUI
 
 struct TopBar: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
 
     var body: some View {
-        HStack(spacing: 12) {
-            leading.frame(width: 90, alignment: .leading)
-            Spacer()
-            center
-            Spacer()
-            trailing.frame(minWidth: 90, alignment: .trailing)
+        ThemedGlassGroup(spacing: 12) {
+            HStack(spacing: 12) {
+                leading.frame(width: 90, alignment: .leading)
+                Spacer()
+                center
+                Spacer()
+                trailing.frame(minWidth: 90, alignment: .trailing)
+            }
         }
         .font(.system(size: 13, weight: .semibold))
-        .foregroundStyle(.white)
+        .foregroundStyle(theme.text)
         .buttonStyle(.plain)
     }
 
@@ -22,7 +25,7 @@ struct TopBar: View {
         if model.mode == .photo {
             Button { model.cycleFlash() } label: {
                 Image(systemName: model.flashSymbol)
-                    .foregroundStyle(model.flashIsActive ? .yellow : .white)
+                    .foregroundStyle(model.flashIsActive ? theme.highlight : theme.text)
                     .font(.system(size: 16))
             }
             .help(model.hasRealFlash ? "iPhone flash: \(model.prefs.flash.label)" : "Screen flash")
@@ -42,7 +45,7 @@ struct TopBar: View {
                 Image(systemName: model.showOptions ? "chevron.down" : "chevron.up")
                     .font(.system(size: 13, weight: .bold))
                     .frame(width: 30, height: 22)
-                    .background(.white.opacity(model.showOptions ? 0.25 : 0.12), in: Capsule())
+                    .themedSurface(Capsule(), classic: .white.opacity(model.showOptions ? 0.25 : 0.12), strong: model.showOptions)
             }
             .help("Camera options (⌥⌘O)")
         }
@@ -52,29 +55,32 @@ struct TopBar: View {
         if model.mode.isVideo, !model.isRecording {
             HStack(spacing: 10) {
                 Button(model.prefs.codec.label) { model.cycleCodec() }
-                    .foregroundStyle(model.prefs.codec.isProRes ? .yellow : .white)
+                    .foregroundStyle(model.prefs.codec.isProRes ? theme.highlight : theme.text)
                 if model.mode == .slowMo {
                     Text(model.slowMoSizes[model.prefs.slowMoFPS]?.label ?? "–")
-                    Text("·").foregroundStyle(.white.opacity(0.5))
+                    Text("·").foregroundStyle(theme.secondaryText)
                     Button(fpsLabel(model.prefs.slowMoFPS)) { model.cycleFrameRate() }
                         .disabled(model.slowMoRates.isEmpty)
                 } else if let custom = model.prefs.customOutput {
                     Button(custom.detail) { model.showCustomFormat = true }
-                        .foregroundStyle(.yellow)
+                        .foregroundStyle(theme.highlight)
                         .help("Custom output size: click to change")
                     if model.mode == .video {
-                        Text("·").foregroundStyle(.white.opacity(0.5))
+                        Text("·").foregroundStyle(theme.secondaryText)
                         Button(fpsLabel(model.prefs.fps)) { model.cycleFrameRate() }
                     }
                 } else {
                     Button(model.prefs.resolution?.label ?? "–") { model.cycleResolution() }
                         .help(model.prefs.resolution?.detail ?? "")
                     if model.mode == .video {
-                        Text("·").foregroundStyle(.white.opacity(0.5))
+                        Text("·").foregroundStyle(theme.secondaryText)
                         Button(fpsLabel(model.prefs.fps)) { model.cycleFrameRate() }
                     }
                 }
             }
+            .padding(.horizontal, theme.isGlass ? 12 : 0)
+            .padding(.vertical, theme.isGlass ? 6 : 0)
+            .themedSurface(Capsule(), classic: .clear)
         }
     }
 }
@@ -117,11 +123,12 @@ struct AudioMeter: View {
 }
 
 private struct MeterBar: View {
+    @Environment(\.lensTheme) private var theme
     let level: CGFloat
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.15))
+                Capsule().fill(theme.isGlass ? Lagoon.track : .white.opacity(0.15))
                 Capsule()
                     .fill(level > 0.92 ? Color.red : level > 0.75 ? .yellow : .green)
                     .frame(width: geo.size.width * level)
@@ -136,12 +143,14 @@ struct BottomBar: View {
     var body: some View {
         VStack(spacing: 16) {
             ModeCarousel()
-            HStack {
-                ThumbnailButton()
-                Spacer()
-                ShutterButton()
-                Spacer()
-                CameraSwitchButton()
+            ThemedGlassGroup(spacing: 24) {
+                HStack {
+                    ThumbnailButton()
+                    Spacer()
+                    ShutterButton()
+                    Spacer()
+                    CameraSwitchButton()
+                }
             }
             .frame(maxWidth: 380)
         }
@@ -151,6 +160,7 @@ struct BottomBar: View {
 
 struct ModeCarousel: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
 
     var body: some View {
         HStack(spacing: 24) {
@@ -159,9 +169,18 @@ struct ModeCarousel: View {
                     .buttonStyle(.plain)
                     .font(.system(size: 13, weight: .semibold))
                     .kerning(1.2)
-                    .foregroundStyle(mode == model.mode ? Color.yellow : .white.opacity(0.85))
+                    .foregroundStyle(mode == model.mode ? theme.highlight : theme.unselectedText)
+                    // Lagoon: the selected mode sits on a raised (glassStrong) capsule.
+                    .padding(.horizontal, theme.isGlass ? 10 : 0)
+                    .padding(.vertical, theme.isGlass ? 6 : 0)
+                    .background {
+                        if theme.isGlass, mode == model.mode { Capsule().fill(Lagoon.glassStrong) }
+                    }
             }
         }
+        .padding(.horizontal, theme.isGlass ? 6 : 0)
+        .padding(.vertical, theme.isGlass ? 4 : 0)
+        .themedSurface(Capsule(), classic: .clear)
         .opacity(model.isRecording ? 0 : 1)
         .disabled(model.isRecording)
         .animation(.easeOut(duration: 0.2), value: model.isRecording)
@@ -170,16 +189,18 @@ struct ModeCarousel: View {
 
 struct ShutterButton: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
     @State private var pressed = false
 
     var body: some View {
         ZStack {
-            Circle().stroke(.white, lineWidth: 4).frame(width: 74, height: 74)
+            Circle().stroke(theme.shutterRing, lineWidth: 4).frame(width: 74, height: 74)
+                .themedSurface(Circle(), classic: .clear)
             inner.scaleEffect(pressed ? 0.88 : 1)
             if model.burstCount > 0 {
                 Text("\(model.burstCount)")
                     .font(.system(size: 20, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(.black)
+                    .foregroundStyle(theme.onAccent)
             }
         }
         .frame(width: 80, height: 80)
@@ -202,7 +223,7 @@ struct ShutterButton: View {
 
     @ViewBuilder private var inner: some View {
         if model.mode == .photo {
-            Circle().fill(.white).frame(width: 62, height: 62)
+            Circle().fill(theme.photoShutterFill).frame(width: 62, height: 62)
         } else {
             let size: CGFloat = model.isRecording ? 28 : 62
             RoundedRectangle(cornerRadius: model.isRecording ? 6 : 31)
@@ -214,6 +235,7 @@ struct ShutterButton: View {
 
 struct ThumbnailButton: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
 
     var body: some View {
         Button { model.openLast() } label: {
@@ -221,14 +243,14 @@ struct ThumbnailButton: View {
                 if let image = model.thumbnail {
                     Image(nsImage: image).resizable().scaledToFill()
                 } else if model.lastWasAudio {
-                    Image(systemName: "waveform").font(.system(size: 22)).foregroundStyle(.white)
+                    Image(systemName: "waveform").font(.system(size: 22)).foregroundStyle(theme.text)
                 } else {
-                    Color.white.opacity(0.08)
+                    Color.clear.themedSurface(RoundedRectangle(cornerRadius: 8), classic: .white.opacity(0.08))
                 }
             }
             .frame(width: 52, height: 52)
             .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.3)))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.isGlass ? Lagoon.glassBorder : .white.opacity(0.3)))
         }
         .buttonStyle(.plain)
         .help("Open the last capture")
@@ -237,15 +259,16 @@ struct ThumbnailButton: View {
 
 struct CameraSwitchButton: View {
     @Environment(CameraModel.self) private var model
+    @Environment(\.lensTheme) private var theme
     @State private var showingList = false
 
     var body: some View {
         Button { showingList.toggle() } label: {
             Image(systemName: currentKind?.symbol ?? "arrow.triangle.2.circlepath")
                 .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(.white)
+                .foregroundStyle(theme.text)
                 .frame(width: 52, height: 52)
-                .background(.white.opacity(0.15), in: Circle())
+                .themedSurface(Circle(), classic: .white.opacity(0.15))
         }
         .buttonStyle(.plain)
         .popover(isPresented: $showingList, arrowEdge: .top) {
