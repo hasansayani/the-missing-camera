@@ -47,5 +47,6 @@ ln -s /Applications "$STAGE/Applications"
 hdiutil create -quiet -volname "Lens $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DMG"
 rm -rf "$STAGE"
 
-shasum -a 256 "$ZIP" "$DMG" | tee "$OUT/SHA256SUMS.txt"
+# Bare file names, so `shasum -a 256 -c SHA256SUMS.txt` works in the folder people download into.
+(cd "$OUT" && shasum -a 256 "$(basename "$ZIP")" "$(basename "$DMG")" | tee SHA256SUMS.txt)
 echo "✓ Done"
